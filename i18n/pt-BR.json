@@ -1,1 +1,7 @@
-{"first":"Principal · Super + ′ · Arraste para reordenar","second":"Secundário · Super + Shift + ′ · Arraste para reordenar","third":"Reserva · Arraste para reordenar","failed":"Não foi possível reordenar. Confira os consoles e os três agentes."}
+{
+  "first": "Principal · Super + ′ · Arraste para reordenar",
+  "second": "Secundário · Super + Shift + ′ · Arraste para reordenar",
+  "third": "Reserva · Arraste para reordenar",
+  "failed": "Não foi possível reordenar. Confira os consoles e os três agentes.",
+  "incomplete": "Recuperação incompleta. Confira os consoles e o agente padrão antes de tentar de novo."
+}

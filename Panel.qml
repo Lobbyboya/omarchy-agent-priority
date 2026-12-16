@@ -1581,8 +1581,10 @@ Panel {
   Process {
     id: rankProcess
     property bool failed: false
+    property bool incomplete: false
     onExited: function(code, status) {
-      failed = code !== 0
+      incomplete = code === 3 || status !== 0
+      failed = code !== 0 || incomplete
       usage.reloadDefaults()
       secondaryFile.reload()
       root.previewOrder = null
@@ -3239,7 +3241,7 @@ Panel {
           height: parent.height + Style.space(10)
           PanelToolTip {
             visible: parent.containsMouse && !parent.pressed && root.dragIndex < 0
-            text: rankStrings.t(rankProcess.failed ? "failed" : section.providerIndex === 0 ? "first" : section.providerIndex === 1 ? "second" : "third")
+            text: rankStrings.t(rankProcess.incomplete ? "incomplete" : rankProcess.failed ? "failed" : section.providerIndex === 0 ? "first" : section.providerIndex === 1 ? "second" : "third")
           }
           hoverEnabled: true
           preventStealing: true

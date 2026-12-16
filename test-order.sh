@@ -19,7 +19,12 @@ function hyprctl {
     dispatch) echo "$2" >> "$HOME/log"; echo ok ;;
   esac
 }
-export -f omarchy-default-agent hyprctl
+export PATH="$sandbox:$PATH"
+for cmd in omarchy-default-agent hyprctl; do
+  { echo '#!/bin/bash'; declare -f "$cmd"; printf '%s "$@"\n' "$cmd"; } > "$sandbox/$cmd"
+  chmod +x "$sandbox/$cmd"
+  unset -f "$cmd"
+done
 echo agy > "$HOME/primary"
 for order in 'codex agy claude' 'codex claude agy' 'agy codex claude' 'agy claude codex' 'claude codex agy' 'claude agy codex'; do
   read -r first next last <<< "$order"

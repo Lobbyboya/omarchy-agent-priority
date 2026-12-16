@@ -4,11 +4,11 @@ Drag an agent to the top of Omarchy's Agents panel to change the default CLI. Th
 
 ![Illustrated preview with example usage](preview.png)
 
-**Beta 0.1.0** by José Renan de Araújo Leitão. Independent fork of the [Omarchy 4.6.1 Agents widget](https://github.com/omacom/omarchy/tree/v4.6.1/shell/plugins/agents). It replaces the stock widget while enabled. Changes to the upstream panel require a manual merge.
+**Beta 0.1.1** by José Renan de Araújo Leitão. Independent fork of the [Omarchy 4.6.1 Agents widget](https://github.com/omacom/omarchy/tree/v4.6.1/shell/plugins/agents). It replaces the stock widget while enabled. Changes to the upstream panel require a manual merge.
 
 ## Requirements
 
-Omarchy 4.6.1 with its Lua-based Hyprland configuration, Quickshell, Bash, jq, util-linux (flock), coreutils and the standard Omarchy agent commands. The supported setup has exactly one visible subscription each for Codex, Claude Code and Antigravity (agy, displayed as Gemini). Install and sign in to all three first. Choose one as default in Agents before enabling. Multiple accounts and other provider combinations are outside this beta.
+Omarchy 4.6.1 with its Lua-based Hyprland configuration, Quickshell, Python 3.10+, Bash, jq, util-linux (flock), coreutils and the standard Omarchy agent commands. The supported setup has exactly one visible subscription each for Codex, Claude Code and Antigravity (agy, displayed as Gemini). Install and sign in to all three first. Choose one as default in Agents before enabling. Multiple accounts and other provider combinations are outside this beta.
 
 ## Installation
 
@@ -28,13 +28,19 @@ Run `hyprctl reload` followed by `hyprctl configerrors`. Remove the line if erro
 
 ## Using the panel
 
-Open Agents with Super + Ctrl + X. Drag a dotted handle up or down, or use Ctrl + Up/Down with a row selected. The star moves an agent to first place. Start with empty consoles for the first reorder.
+Open Agents with Super + Ctrl + X. Drag a dotted handle up or down, or use Ctrl + Up/Down with a row selected. The star moves an agent to first place. You can reorder supported live sessions.
 
 1. Primary opens through the standard Quake console and becomes the system-wide default.
 2. Secondary opens through the optional shortcut.
 3. Reserve has no shortcut. Drag it higher when another agent reaches a usage limit.
 
-Reordering calls `omarchy-default-agent --select` when the primary changes and writes ~/.config/omarchy/defaults/agent-priority-secondary. It attempts to move existing agent terminals between special workspaces qconsole, priority-secondary and priority-<agent>. A parked session keeps running. Bring it back by promoting that agent. Mixed or busy consoles may prevent changes. Avoid changing the default elsewhere during a session. Live session migration is experimental. Save work before switching.
+Reordering calls `omarchy-default-agent --select` when the primary changes and writes ~/.config/omarchy/defaults/agent-priority-secondary.
+
+Live migration uses the running CLI's executable, parent, PID and kernel start time under /proc. It checks the Hyprland address, terminal and child identity before moving, then checks every destination. It reads no command arguments or transcripts for this feature. Supported direct children are /usr/bin/agy, /usr/lib/claude-code/claude and /usr/lib/openai-codex/bin/codex. Shared terminal processes, wrappers, multiple children, duplicate agents and mixed consoles block reordering. Move unsupported terminals to a regular workspace before trying again.
+
+The managed special workspaces are qconsole, priority-secondary and priority-<agent>. A parked session keeps running. Promote it to bring it back. If an operation fails, the helper checks actual locations, attempts to restore the original positions and default, and checks again. A red grip has an error tooltip. If recovery is incomplete, check the default and window locations before retrying. Migration is experimental. Save work and avoid moving windows or changing defaults during a reorder.
+
+Run `bash test-order.sh` and `python3 -B test_sessions.py` for isolated tests.
 
 The inherited panel reads local Omarchy usage records and retains upstream refresh, account, launch, model and optional sync actions. The ranking feature adds no network calls. Usage limits never trigger automatic switching.
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.lobbyboya.agent-priority",
   "name": "Agent Priority",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "José Renan de Araújo Leitão",
   "license": "MIT",
   "description": "Drag Codex, Claude and Antigravity into priority order in the Agents panel to assign two Quake console shortcuts.",
