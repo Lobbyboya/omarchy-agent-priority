@@ -4,7 +4,7 @@ Drag an agent to the top of Omarchy's Agents panel to change the default CLI. Th
 
 ![Illustrated preview with example usage](preview.png)
 
-**Beta 0.1.1** by José Renan de Araújo Leitão. Independent fork of the [Omarchy 4.6.1 Agents widget](https://github.com/omacom/omarchy/tree/v4.6.1/shell/plugins/agents). It replaces the stock widget while enabled. Changes to the upstream panel require a manual merge.
+**Beta 0.1.2** by José Renan de Araújo Leitão. Independent fork of the [Omarchy 4.6.1 Agents widget](https://github.com/omacom/omarchy/tree/v4.6.1/shell/plugins/agents). It replaces the stock widget while enabled. Changes to the upstream panel require a manual merge.
 
 ## Requirements
 
@@ -42,7 +42,7 @@ The managed special workspaces are qconsole, priority-secondary and priority-<ag
 
 Run `bash test-order.sh` and `python3 -B test_sessions.py` for isolated tests.
 
-The inherited panel reads local Omarchy usage records and retains upstream refresh, account, launch, model and optional sync actions. The ranking feature adds no network calls. Usage limits never trigger automatic switching.
+The inherited panel reads local Omarchy usage records and retains upstream refresh, account, launch and optional sync actions. Local model setup, discovery and pairing require the built-in Agents panel. This third-party widget does not query the private Local Models service. The ranking feature adds no network calls. Usage limits never trigger automatic switching.
 
 ## Removal
 

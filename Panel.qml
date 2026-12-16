@@ -500,24 +500,11 @@ Panel {
 
   // ---------------------------------------------------------- local models
   //
-  // The coding models that run on hardware you own: this machine's, which
-  // their lines start, stop, share, update and remove, and those a paired
-  // machine runs. The local models service follows omarchy-models and runs
-  // the setups started from the add screen.
-  readonly property var localModelsService: bar && bar.shell ? bar.shell.firstPartyServiceFor("omarchy.local-models") : null
-  readonly property var localModels: localModelsService && localModelsService.localModel ? localModelsService.localModel.models || {} : {}
-
-  // A line for each coding model set up on this machine, in whatever state,
-  // and for each one a paired machine that's online is running. Its target
-  // is what opens it: the recipe, or host/recipe for a paired machine's. The
-  // lines carry only what names a model, so the status omarchy-models
-  // rewrites twice a second while one downloads or loads doesn't rebuild
-  // them: a line reads its model's state through localModelState.
-  readonly property string localModelLinesKey: JSON.stringify(buildLocalModelLines(localModels,
-    localModelsService ? localModelsService.setupRows() : [],
-    localModelsService ? localModelsService.networkModels || {} : {},
-    localModelsService ? localModelsService.localRecipes || [] : []))
-  readonly property var localModelLines: JSON.parse(localModelLinesKey)
+  // Third-party widgets cannot access the built-in Local Models service.
+  // Keep the upstream delegates dormant. Never request another plugin's service.
+  readonly property var localModelsService: null
+  readonly property var localModels: ({})
+  readonly property var localModelLines: []
 
   function buildLocalModelLines(models, setups, network, list) {
     var recipes = {}
@@ -577,6 +564,7 @@ Panel {
   // being set up or paired with, and the one being started from here, stay,
   // showing how that goes.
   readonly property var ownModelOffers: {
+    if (!localModelsService) return []
     var offers = []
     var lines = localModelLines.filter(function(line) {
       return !usage.localModelAdded(line) || line.localModel.target === settingUpLocal || localSettingUp(localModelState(line.localModel))
@@ -933,6 +921,7 @@ Panel {
   // not set up is set up, its row following that until it runs. A cabled Spark
   // is set up in a terminal, which asks for the other machine's password once.
   function chooseOwnModel(index) {
+    if (!localModelsService) return
     var offer = ownModelOffers[index]
     // One the memory free can't start is neither started nor set up.
     if (!offer || offer.shortfall) return
@@ -1047,8 +1036,6 @@ Panel {
     addStage = "pick"
     addChecks = ({})
     if (!checkProcess.running) checkProcess.running = true
-    // A package upgrade may have brought new models to set up.
-    if (localModelsService) localModelsService.refreshLocal()
   }
 
   function chooseAddProvider(id) {
@@ -2038,7 +2025,6 @@ Panel {
   // add screen offers models.
   onPickingChanged: {
     resetKeys()
-    if (picking && localModelsService) localModelsService.readFreeMemory()
   }
 
   // Picking an agent to add starts on the first one, ready for Enter. The
@@ -2095,18 +2081,7 @@ Panel {
     onTriggered: {
       if (!root.opened) return
       usage.refreshLimits()
-      if (localModelsService) localModelsService.refreshNetwork()
     }
-  }
-
-  // The tailnet has no change signal, so while the panel is open the paired
-  // machines' models are surveyed again every 2 seconds, as the local models
-  // panel does; never while it's closed. A survey never overlaps the last.
-  Timer {
-    interval: 2000
-    running: root.opened && !!root.localModelsService
-    repeat: true
-    onTriggered: root.localModelsService.refreshNetwork()
   }
 
   // Choosing a default from a star. The star fills at once, and once the
