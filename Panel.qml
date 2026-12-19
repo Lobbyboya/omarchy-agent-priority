@@ -34,6 +34,58 @@ Panel {
   readonly property var providers: dragProviders !== null ? dragProviders : (previewOrder || rankedProviders)
 
   property var deleteTarget: null
+  property bool heatmapExpanded: false
+
+  // Optional auto-unification with io.github.lobbyboya.ai-tokens:
+  // When both plugins are installed and enabled, embed AI Tokens' heatmap
+  // toggle inside this panel while ai-tokens hides its duplicate bar button.
+  readonly property string aiTokensPluginId: "io.github.lobbyboya.ai-tokens"
+  readonly property url aiTokensHeatmapUrl: Qt.resolvedUrl("../" + aiTokensPluginId + "/TokenHeatmapSection.qml")
+  readonly property string aiTokensHeatmapPath: {
+    var u = String(aiTokensHeatmapUrl)
+    return u.indexOf("file://") === 0 ? u.slice(7) : u
+  }
+  readonly property string shellConfigPath: (Quickshell.env("XDG_CONFIG_HOME") || ((Quickshell.env("HOME") || "") + "/.config")) + "/omarchy/shell.json"
+  property bool aiTokensInstalled: false
+  property bool aiTokensEnabledInShell: true
+  readonly property bool heatmapAvailable: aiTokensInstalled && aiTokensEnabledInShell
+
+  function parseAiTokensEnabled(raw) {
+    if (!raw || raw.length > 512 * 1024) return true
+    try {
+      var cfg = JSON.parse(raw)
+      if (!cfg || typeof cfg !== "object") return true
+      var disabled = Array.isArray(cfg.disabledPlugins) ? cfg.disabledPlugins : []
+      return disabled.indexOf(root.aiTokensPluginId) === -1
+    } catch (e) {
+      return true
+    }
+  }
+
+  onHeatmapAvailableChanged: {
+    if (!heatmapAvailable) heatmapExpanded = false
+  }
+
+  FileView {
+    id: aiTokensHeatmapFile
+    path: root.aiTokensHeatmapPath
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.aiTokensInstalled = true
+    onLoadFailed: root.aiTokensInstalled = false
+    onFileChanged: reload()
+  }
+
+  FileView {
+    id: aiTokensShellConfigFile
+    path: root.shellConfigPath
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.aiTokensEnabledInShell = root.parseAiTokensEnabled(text())
+    onLoadFailed: root.aiTokensEnabledInShell = true
+    onFileChanged: reload()
+  }
+
   function deleteSelected() {
     var i = providerIndexOfKey()
     if (i >= 0 && removable(providers[i])) deleteTarget = providers[i]
@@ -2198,7 +2250,7 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: root.openFocusItem
-    contentWidth: panel.fittedContentWidth(Style.space(380))
+    contentWidth: panel.fittedContentWidth((root.heatmapAvailable && root.heatmapExpanded) ? Style.space(580) : Style.space(380))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(860))
 
     content: PanelKeyCatcher {
@@ -2267,7 +2319,11 @@ Panel {
       }
       onTabRequested: function(direction) { root.switchPanel(direction) }
       onTextKey: function(t) {
-        if (t === "r" || t === "R") root.refreshNow()
+        if (t === "r" || t === "R") {
+          root.refreshNow()
+          if (tokenHeatmapLoader.item && tokenHeatmapLoader.item.refresh) tokenHeatmapLoader.item.refresh(true)
+        }
+        else if (root.indexShown && root.heatmapAvailable && (t === "h" || t === "H")) root.heatmapExpanded = !root.heatmapExpanded
         else if (root.indexShown && t >= "1" && t <= "9" && Number(t) <= root.providers.length) { root.pointerActive = false; root.pointAtProvider(Number(t) - 1) }
       }
 
@@ -2393,6 +2449,31 @@ Panel {
               width: column.width
               provider: modelData
               providerIndex: index
+            }
+          }
+
+          // ---------- Optional embedded AI Tokens heatmap ----------
+          PanelSeparator {
+            visible: root.indexShown && root.heatmapAvailable
+            foreground: root.foreground
+          }
+
+          Loader {
+            id: tokenHeatmapLoader
+            active: root.indexShown && root.heatmapAvailable
+            visible: active
+            width: column.width
+            source: active ? root.aiTokensHeatmapUrl : ""
+
+            onLoaded: {
+              if (!item) return
+              item.width = Qt.binding(function() { return column.width })
+              item.expanded = Qt.binding(function() { return root.heatmapExpanded })
+              item.panelOpen = Qt.binding(function() { return root.opened })
+              item.foreground = Qt.binding(function() { return root.foreground })
+              item.dimColor = Qt.binding(function() { return root.dim })
+              item.fontFamily = Qt.binding(function() { return root.fontFamily })
+              item.toggleRequested.connect(function() { root.heatmapExpanded = !root.heatmapExpanded })
             }
           }
 
